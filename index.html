@@ -103,8 +103,11 @@ async function diagnose() {
     const payload = { product, issue };
 
     if (file) {
-      payload.imageBase64 = await fileToBase64(file);
-      payload.mimeType = file.type;
+  const base64 = await fileToBase64(file);
+
+  payload.imageBase64 = base64;
+  payload.mimeType = file.type;
+  payload.hasImage = true;
     }
 
     const response = await fetch(API_URL, {
