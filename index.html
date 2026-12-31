@@ -13,7 +13,7 @@
 <main>
 <section class="wrap hero"><div><div class="eyebrow"><i class="dot"></i> SMARTER REPAIRS START HERE</div><h1>Fix it before<br>you <span class="grad">replace it.</span></h1><p class="lead">Understand common product problems, explore safe first checks, and find the right next step — all in one simple place.</p><div class="hero-actions"><button class="btn primary" onclick="document.getElementById('diagnose').scrollIntoView({behavior:'smooth'})">Start a diagnosis →</button><button class="btn secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button></div></div>
 <div class="hero-art"><div class="orb"></div><div style="display:flex;justify-content:space-between;align-items:center;position:relative"><div><div style="font-size:12px;color:#91a6c5">FIXORA ASSIST</div><div style="font-size:20px;font-weight:800;margin-top:4px">Repair companion</div></div><div style="font-size:24px">✧</div></div><div class="scan"><div class="scan-head"><span>DEVICE CHECK</span><span>DEMO INTERFACE</span></div><div class="device">🛠️<div class="scanline"></div></div><div class="scan-foot"><span>Guided troubleshooting</span><span class="status">● Ready</span></div></div><div style="display:flex;gap:8px;margin-top:14px"><span style="font-size:11px;background:#ffffff0b;border:1px solid #ffffff12;border-radius:8px;padding:8px 10px;color:#b9c9df">✓ Clear steps</span><span style="font-size:11px;background:#ffffff0b;border:1px solid #ffffff12;border-radius:8px;padding:8px 10px;color:#b9c9df">✓ Safety first</span></div></div></section>
-<section class="wrap section" id="diagnose"><h2 class="section-title">What needs fixing?</h2><p class="section-sub">Choose a product and describe what is happening. This first version provides sample guidance for common issues.</p><div class="app-grid"><div class="card"><h3>🔍 Check your product</h3><p>Tell us what you are experiencing.</p><div class="field"><label for="category">PRODUCT CATEGORY</label><select id="category"><option value="fan">Ceiling / table fan</option><option value="mixer">Mixer grinder</option><option value="washer">Washing machine</option><option value="bicycle">Bicycle</option><option value="other">Other product</option></select></div><div class="field"><label for="issue">WHAT IS THE PROBLEM?</label><textarea id="issue" placeholder="Example: Fan makes a humming sound but the blades are not moving..."></textarea></div><div class="field"><label>ADD A PHOTO (OPTIONAL)</label><label class="upload" for="photo"><strong>＋ Upload a product photo</strong><span id="filename">JPG, PNG or WEBP · up to 8 MB</span><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" onchange="showFile(this)"></label></div><button class="btn primary full" onclick="diagnose()">Get first-step guidance →</button><div class="hint">Demo note: this MVP does not analyse uploaded images or provide an AI diagnosis yet.</div><div class="result" id="result" aria-live="polite"></div></div>
+<section class="wrap section" id="diagnose"><h2 class="section-title">What needs fixing?</h2><p class="section-sub">Choose a product and describe what is happening. This first version provides sample guidance for common issues.</p><div class="app-grid"><div class="card"><h3>🔍 Check your product</h3><p>Tell us what you are experiencing.</p><div class="field"><label for="category">PRODUCT CATEGORY</label><select id="category"><option value="fan">Ceiling / table fan</option><option value="mixer">Mixer grinder</option><option value="washer">Washing machine</option><option value="bicycle">Bicycle</option><option value="other">Other product</option></select></div><div class="field"><label for="issue">WHAT IS THE PROBLEM?</label><textarea id="issue" placeholder="Example: Fan makes a humming sound but the blades are not moving..."></textarea></div><div class="field"><label>ADD A PHOTO (OPTIONAL)</label><label class="upload" for="photo"><strong>＋ Upload a product photo</strong><span id="filename">JPG, PNG or WEBP · up to 8 MB</span><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" onchange="showFile(this)"></label></div><button class="btn primary full" onclick="diagnose()">Get first-step guidance →</button><div class="hint">Powered by FIXORA AI · Gemini-powered repair guidance. Always follow safety instructions.</div><div class="result" id="result" aria-live="polite"></div></div>
 <div class="card"><h3>🧭 What FIXORA helps with</h3><p>Simple, understandable guidance for everyday repair questions.</p><div class="steps"><div class="step"><div class="step-icon">📷</div><b>1. Describe</b><span>Select a product and explain the symptom.</span></div><div class="step"><div class="step-icon">🧠</div><b>2. Understand</b><span>Review possible causes and safe initial checks.</span></div><div class="step"><div class="step-icon">🔧</div><b>3. Take action</b><span>Know when to stop and contact a technician.</span></div></div><div style="margin-top:22px;padding:15px;border:1px solid #5b8cff44;background:#5b8cff0d;border-radius:13px"><div style="font-weight:750;font-size:13px;margin-bottom:5px">Built around safety</div><div style="color:#aabbd1;font-size:12px;line-height:1.6">FIXORA will prioritise low-risk checks and recommend a qualified technician for electrical, mechanical or otherwise hazardous repairs.</div></div></div></div></section>
 <section class="wrap section" id="how" style="padding-top:0"><h2 class="section-title">Repair smarter. Waste less.</h2><p class="section-sub">A practical repair companion designed to help people make a better next move.</p><div class="steps"><div class="step"><div class="step-icon">🏠</div><b>For everyday homes</b><span>Understand common appliance symptoms before booking a service.</span></div><div class="step"><div class="step-icon">🧰</div><b>For repair professionals</b><span>A future space for service requests, parts and customer support.</span></div><div class="step"><div class="step-icon">♻️</div><b>For less waste</b><span>Explore repair options before deciding to replace a product.</span></div></div></section>
 </main><footer class="wrap footer"><span>© 2026 FIXORA · Repair Smarter. Waste Less.</span><span>Early MVP demo · Not a certified repair service</span></footer><div class="toast" id="toast"></div>
@@ -21,4 +21,148 @@
 function showFile(input){const f=input.files&&input.files[0];if(!f)return;if(f.size>8*1024*1024){input.value='';document.getElementById('filename').textContent='File is larger than 8 MB. Choose a smaller image.';return}document.getElementById('filename').textContent=f.name}
 function diagnose(){const c=document.getElementById('category').value;const issue=document.getElementById('issue').value.trim();const box=document.getElementById('result');if(!issue){toast('Please describe the problem first.');document.getElementById('issue').focus();return}const data={fan:{title:'Fan — safe first checks',cause:'Possible causes include a power supply issue, a faulty switch or capacitor, or a mechanical obstruction.',steps:['Switch the fan OFF and isolate power at the breaker before any visual inspection.','From a safe position, check for visible damage, loose external parts or an obstruction.','If there is a burning smell, unusual heat, sparks or damaged wiring, leave it switched off and call a qualified electrician.'],parts:'A technician may need to inspect the switch, capacitor, motor or wiring.'},mixer:{title:'Mixer grinder — safe first checks',cause:'Possible causes include an overloaded jar, an incorrectly seated jar, a thermal cut-out, or a worn coupling.',steps:['Unplug the mixer before touching the jar or base.','Let the motor cool; check that the jar is seated correctly and is not overloaded.','Do not open the motor housing. If the smell of burning, sparks or repeated tripping occurs, stop using it and contact a technician.'],parts:'A technician may inspect the coupling, jar assembly, switch or motor.'},washer:{title:'Washing machine — safe first checks',cause:'Possible causes include an unbalanced load, a closed water tap, a blocked drain filter, or a door-latch issue.',steps:['Pause the cycle and check the display for an error code.','Check that the water tap is open and the load is evenly distributed.','Unplug before checking any user-accessible filter described in the product manual. Stop if there is leakage near electrical parts.'],parts:'A technician may inspect the inlet valve, drain pump, door lock or sensor.'},bicycle:{title:'Bicycle — safe first checks',cause:'Possible causes include low tyre pressure, loose accessories, brake alignment or chain issues.',steps:['Do not ride until brakes, wheels and steering feel secure.','Check tyre pressure against the range printed on the tyre sidewall.','If a brake cable, wheel, fork or frame appears damaged, have a bicycle mechanic inspect it before riding.'],parts:'A mechanic may inspect brake pads, cables, chain, tyres or wheel alignment.'},other:{title:'General product — safe next steps',cause:'The symptom needs more detail before a useful cause can be narrowed down.',steps:['Stop using the product if it is overheating, sparking, leaking or making a burning smell.','Find the brand, model number and any error code.','Check the official user manual and contact an authorised technician for internal repairs.'],parts:'Share the product brand, model and exact symptom with a qualified service professional.'}};const d=data[c];box.innerHTML='<h4>'+d.title+'</h4><p><b>Possible explanation:</b> '+d.cause+'</p><p><b>Suggested next steps:</b></p><ul>'+d.steps.map(s=>'<li>'+s+'</li>').join('')+'</ul><p><b>Parts a professional may inspect:</b> '+d.parts+'</p><p class="warning"><b>Safety:</b> This is general demo guidance, not a confirmed diagnosis. Never work on live electrical equipment or open sealed appliances. Follow the manufacturer manual and use a qualified technician when unsure.</p>';box.classList.add('show');box.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2300)}
-</script></body></html>
+
+const API_URL = "https://fixora-ai.fixora-repair.workers.dev/";
+
+function showFile(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    input.value = "";
+    document.getElementById("filename").textContent =
+      "Please choose JPG, PNG or WEBP.";
+    return;
+  }
+
+  // Keep the encoded image within the Worker request limit.
+  if (file.size > 3.5 * 1024 * 1024) {
+    input.value = "";
+    document.getElementById("filename").textContent =
+      "Image too large. Choose an image under 3.5 MB.";
+    return;
+  }
+
+  document.getElementById("filename").textContent = file.name;
+}
+
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 3000);
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      resolve(dataUrl.split(",")[1]);
+    };
+
+    reader.onerror = () => reject(new Error("Could not read image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function diagnose() {
+  const category = document.getElementById("category");
+  const issueInput = document.getElementById("issue");
+  const photoInput = document.getElementById("photo");
+  const box = document.getElementById("result");
+  const button = document.querySelector(".card .full");
+
+  const issue = issueInput.value.trim();
+  const product = category.options[category.selectedIndex].text;
+  const file = photoInput.files?.[0];
+
+  if (!issue) {
+    toast("Please describe the problem first.");
+    issueInput.focus();
+    return;
+  }
+
+  if (file && file.size > 3.5 * 1024 * 1024) {
+    toast("Please choose an image under 3.5 MB.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Analysing with FIXORA AI...";
+  box.classList.add("show");
+  box.innerHTML = "";
+
+  const loading = document.createElement("h4");
+  loading.textContent = "🧠 FIXORA AI is analysing...";
+  box.appendChild(loading);
+
+  const message = document.createElement("p");
+  message.textContent = "Please wait while we check your repair question.";
+  box.appendChild(message);
+
+  try {
+    const payload = { product, issue };
+
+    if (file) {
+      payload.imageBase64 = await fileToBase64(file);
+      payload.mimeType = file.type;
+    }
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "AI diagnosis failed.");
+    }
+
+    box.innerHTML = "";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "✨ FIXORA AI Diagnosis";
+    box.appendChild(heading);
+
+    const diagnosis = document.createElement("p");
+    diagnosis.textContent = result.diagnosis;
+    diagnosis.style.whiteSpace = "pre-wrap";
+    box.appendChild(diagnosis);
+
+    const warning = document.createElement("p");
+    warning.className = "warning";
+    warning.textContent =
+      "Safety reminder: This is AI-generated guidance, not a confirmed diagnosis. Do not open live electrical equipment. Contact a qualified technician for hazardous repairs.";
+    box.appendChild(warning);
+
+    box.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+
+  } catch (error) {
+    box.innerHTML = "";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Unable to complete diagnosis";
+    box.appendChild(heading);
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      error.message || "Please try again later.";
+    box.appendChild(detail);
+
+    toast("AI connection failed. Please check and retry.");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Get first-step guidance →";
+  }
+}
+
