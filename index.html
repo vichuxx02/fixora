@@ -107,8 +107,7 @@ async function diagnose() {
 
   payload.imageBase64 = base64;
   payload.mimeType = file.type;
-  payload.hasImage = true;
-    }
+}
 
     const response = await fetch(API_URL, {
       method: "POST",
