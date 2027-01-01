@@ -332,7 +332,32 @@ footer{
 </header>
 
 <main>
+<main>
 
+<!-- FIXORA LOGIN SECTION -->
+<section class="panel" id="authPanel">
+  <div class="panel-top">
+    <div class="panel-title">FIXORA <span>ACCOUNT</span></div>
+    <div class="tag">MEMBER ACCESS</div>
+  </div>
+
+  <label class="section-label">YOUR EMAIL</label>
+  <input id="authEmail" type="email" placeholder="Enter your email">
+
+  <label class="section-label">PASSWORD</label>
+  <input id="authPassword" type="password" placeholder="Enter password">
+
+  <button class="main-btn" id="signupBtn">CREATE ACCOUNT</button>
+  <button class="secondary" id="loginBtn">LOGIN</button>
+  <p id="authMessage"></p>
+
+  <div id="userInfo" style="display:none;">
+    <p id="userEmail"></p>
+    <button class="secondary" id="logoutBtn">LOGOUT</button>
+  </div>
+</section>
+
+<section class="hero">
 <section class="hero">
  <div class="kicker">THE FUTURE OF REPAIR</div>
  <h1>Repair with<br><span>Intelligence.</span></h1>
@@ -426,6 +451,8 @@ footer{
 <footer>FIXORA · REPAIR SMARTER. WASTE LESS.</footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ 
 <script>
 const API_URL = "https://fixora-ai.fixora-repair.workers.dev/";
 
@@ -713,6 +740,110 @@ document.getElementById("voiceBtn").addEventListener("click",() => {
 });
 
 renderHistory();
+ // FIXORA SUPABASE AUTH
+
+const SUPABASE_URL = "https://pjlzvggheylmwobaidpa.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_98lXDtngtYOIui7HHVBI5Q_UzgygIvQ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authMessage = document.getElementById("authMessage");
+const userInfo = document.getElementById("userInfo");
+const userEmail = document.getElementById("userEmail");
+
+function updateAuthUI(user) {
+  if (user) {
+    authEmail.style.display = "none";
+    authPassword.style.display = "none";
+    document.getElementById("signupBtn").style.display = "none";
+    document.getElementById("loginBtn").style.display = "none";
+
+    userInfo.style.display = "block";
+    userEmail.textContent = "Logged in: " + user.email;
+    authMessage.textContent = "Welcome to FIXORA!";
+  } else {
+    authEmail.style.display = "block";
+    authPassword.style.display = "block";
+    document.getElementById("signupBtn").style.display = "block";
+    document.getElementById("loginBtn").style.display = "block";
+
+    userInfo.style.display = "none";
+  }
+}
+
+// SIGN UP
+document.getElementById("signupBtn").addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || !password) {
+    authMessage.textContent = "Enter email and password.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    authMessage.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    updateAuthUI(data.user);
+  } else {
+    authMessage.textContent =
+      "Account created! Check your email to confirm your account.";
+  }
+});
+
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    authMessage.textContent = error.message;
+    return;
+  }
+
+  updateAuthUI(data.user);
+});
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    authMessage.textContent = error.message;
+    return;
+  }
+
+  updateAuthUI(null);
+});
+
+// CHECK EXISTING LOGIN
+supabaseClient.auth.getSession().then(({ data }) => {
+  updateAuthUI(data.session?.user || null);
+});
+
+// LISTEN FOR LOGIN CHANGES
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  updateAuthUI(session?.user || null);
+});
 </script>
 
 </body>
