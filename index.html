@@ -316,7 +316,29 @@ async function diagnose() {
       "\n\nSAFETY REMINDER\n" +
       "This is AI-generated guidance, not a confirmed diagnosis. " +
       "Do not open live electrical equipment. Contact a qualified technician for hazardous repairs.";
+const difficultyMatch = (data.diagnosis || "").match(
+  /(?:REPAIR DIFFICULTY|Repair Difficulty)\s*:\s*(Easy|Medium|Hard)/i
+);
 
+if (difficultyMatch) {
+  const difficultyCard = document.createElement("div");
+
+  difficultyCard.textContent =
+    "🛠️ Repair Difficulty: " + difficultyMatch[1];
+
+  difficultyCard.style.cssText = `
+    margin-top: 15px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #172238;
+    border: 1px solid #40516d;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+  `;
+
+  resultBox.appendChild(difficultyCard);
+}
     // Save diagnosis to FIXORA Repair History
     const history = JSON.parse(
       localStorage.getItem("fixoraHistory") || "[]"
