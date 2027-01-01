@@ -356,7 +356,7 @@ footer{
     <button class="secondary" id="logoutBtn">LOGOUT</button>
   </div>
 </section>
-
+<div id="appContent" style="display:none;">
 <section class="hero">
 <section class="hero">
  <div class="kicker">THE FUTURE OF REPAIR</div>
@@ -450,7 +450,7 @@ footer{
 
 <footer>FIXORA · REPAIR SMARTER. WASTE LESS.</footer>
 </main>
-
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  
 <script>
@@ -757,7 +757,9 @@ const userInfo = document.getElementById("userInfo");
 const userEmail = document.getElementById("userEmail");
 
 function updateAuthUI(user) {
-  if (user) {
+document.getElementById("appContent").style.display =
+  user ? "block" : "none";  
+ if (user) {
     authEmail.style.display = "none";
     authPassword.style.display = "none";
     document.getElementById("signupBtn").style.display = "none";
