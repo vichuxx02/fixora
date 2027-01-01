@@ -1053,7 +1053,7 @@ const { error: saveError } = await supabaseClient
 
 if (saveError) {
   console.error("History save error:", saveError);
-  alert("Diagnosis completed, but history could not be saved.");
+  alert("History Save Error: " + saveError.message);
 } else {
   console.log("Repair history saved successfully!");
 }
