@@ -298,6 +298,24 @@ async function diagnose() {
       "This is AI-generated guidance, not a confirmed diagnosis. " +
       "Do not open live electrical equipment. Contact a qualified technician for hazardous repairs.";
 
+    // Save diagnosis to FIXORA Repair History
+    const history = JSON.parse(
+      localStorage.getItem("fixoraHistory") || "[]"
+    );
+
+    history.unshift({
+      id: Date.now(),
+      product: product,
+      issue: issue,
+      diagnosis: data.diagnosis || "No diagnosis returned.",
+      date: new Date().toLocaleString("en-IN")
+    });
+
+    localStorage.setItem(
+      "fixoraHistory",
+      JSON.stringify(history.slice(0, 50))
+    );
+    
   } catch (error) {
     resultBox.textContent =
       "Unable to complete diagnosis.\n\n" +
