@@ -549,16 +549,59 @@ function getHistory() {
  }
 }
 
-function saveHistory(product,issue,diagnosis) {
- const history = getHistory();
- history.unshift({
-  product,
-  issue,
-  diagnosis,
-  date:new Date().toLocaleString()
- });
- localStorage.setItem("fixoraHistory",JSON.stringify(history.slice(0,50)));
- renderHistory();
+// FIXORA CLOUD REPAIR HISTORY
+
+async function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.innerHTML = "Loading repair history...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = "Please login to view your history.";
+    return;
+  }
+
+  const { data: history, error } = await supabaseClient
+    .from("repair_history")
+    .select("product, issue, diagnosis, created_at")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Unable to load repair history.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!history.length) {
+    list.textContent = "Your repair reports will appear here.";
+    return;
+  }
+
+  history.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "history-item";
+
+    const title = document.createElement("strong");
+    title.textContent = item.product;
+
+    const date = document.createElement("p");
+    date.textContent = new Date(item.created_at).toLocaleString();
+
+    const problem = document.createElement("p");
+    problem.textContent = "Problem: " + item.issue;
+
+    const diagnosis = document.createElement("p");
+    diagnosis.textContent = "Diagnosis: " + item.diagnosis;
+
+    card.append(title, date, problem, diagnosis);
+    list.appendChild(card);
+  });
 }
 
 function renderHistory() {
@@ -651,11 +694,30 @@ async function diagnose() {
   showDifficulty(data.diagnosis);
   resultBox.style.display = "block";
 
-  saveHistory(
-   selectedProduct,
-   issue || "Photo diagnosis",
-   data.diagnosis
-  );
+  // SAVE REPAIR TO SUPABASE
+
+const { data: userData, error: userError } =
+  await supabaseClient.auth.getUser();
+
+if (userError || !userData.user) {
+  throw new Error("Please login again.");
+}
+
+const { error: saveError } = await supabaseClient
+  .from("repair_history")
+  .insert({
+    user_id: userData.user.id,
+    product: selectedProduct,
+    issue: issue || "Photo diagnosis",
+    diagnosis: data.diagnosis
+  });
+
+if (saveError) {
+  console.error("History save error:", saveError);
+  alert("Diagnosis completed, but history could not be saved.");
+} else {
+  console.log("Repair history saved successfully!");
+}
 
   resultBox.scrollIntoView({behavior:"smooth",block:"start"});
 
