@@ -321,6 +321,63 @@ footer{
  .metric span{font-size:9px}
  .panel-title{font-size:17px}
 }
+ /* FIXORA PREMIUM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 440px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 8px;
+  background: rgba(15, 15, 15, 0.96);
+  border: 1px solid #b99b62;
+  border-radius: 22px;
+  box-shadow: 0 8px 35px rgba(0,0,0,0.65);
+  z-index: 9999;
+  backdrop-filter: blur(15px);
+}
+
+.nav-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #888;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.nav-icon {
+  font-size: 25px;
+}
+
+.nav-btn small {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.nav-btn.active {
+  color: #e4c58b;
+}
+
+.nav-btn.active .nav-icon {
+  transform: translateY(-3px);
+  text-shadow: 0 0 15px #d6b779;
+}
+
+body {
+  padding-bottom: 100px;
+}
 </style>
 </head>
 
@@ -330,22 +387,23 @@ footer{
  <div class="brand">FIXORA<small>INTELLIGENT REPAIR</small></div>
  <div class="online"><i></i> SYSTEM ONLINE</div>
 </header>
-<!-- FIXORA NAVIGATION -->
+<!-- FIXORA PREMIUM NAVIGATION -->
+
 <nav class="bottom-nav" id="mainNav">
 
-  <button onclick="showPage('homePage')">
-    🏠
-    <small>Home</small>
+  <button class="nav-btn active" onclick="showPage('homePage',this)">
+    <span class="nav-icon">⌂</span>
+    <small>HOME</small>
   </button>
 
-  <button onclick="showPage('historyPage')">
-    📋
-    <small>History</small>
+  <button class="nav-btn" onclick="showPage('historyPage',this)">
+    <span class="nav-icon">◷</span>
+    <small>HISTORY</small>
   </button>
 
-  <button onclick="showPage('profilePage')">
-    👤
-    <small>Profile</small>
+  <button class="nav-btn" onclick="showPage('profilePage',this)">
+    <span class="nav-icon">♙</span>
+    <small>PROFILE</small>
   </button>
 
 </nav>
@@ -985,12 +1043,22 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 });
  // FIXORA PAGE NAVIGATION
 
-function showPage(pageId) {
+function showPage(pageId, clickedButton) {
+
   document.getElementById("homePage").style.display = "none";
   document.getElementById("historyPage").style.display = "none";
   document.getElementById("profilePage").style.display = "none";
 
   document.getElementById(pageId).style.display = "block";
+
+  // ACTIVE NAVIGATION
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (clickedButton) {
+    clickedButton.classList.add("active");
+  }
 
   if (pageId === "historyPage") {
     renderHistory();
