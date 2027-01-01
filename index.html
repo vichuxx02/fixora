@@ -330,7 +330,25 @@ footer{
  <div class="brand">FIXORA<small>INTELLIGENT REPAIR</small></div>
  <div class="online"><i></i> SYSTEM ONLINE</div>
 </header>
+<!-- FIXORA NAVIGATION -->
+<nav class="bottom-nav" id="mainNav">
 
+  <button onclick="showPage('homePage')">
+    🏠
+    <small>Home</small>
+  </button>
+
+  <button onclick="showPage('historyPage')">
+    📋
+    <small>History</small>
+  </button>
+
+  <button onclick="showPage('profilePage')">
+    👤
+    <small>Profile</small>
+  </button>
+
+</nav>
 <main>
 <main>
 
@@ -357,8 +375,9 @@ footer{
   </div>
 </section>
 <div id="appContent" style="display:none;">
-<section class="hero">
-<section class="hero">
+<div id="homePage">
+ <section class="hero">
+
  <div class="kicker">THE FUTURE OF REPAIR</div>
  <h1>Repair with<br><span>Intelligence.</span></h1>
  <p>Advanced AI-powered diagnostics for smarter repairs, lower costs and a more sustainable future.</p>
@@ -438,8 +457,9 @@ footer{
   </div>
  </div>
 </section>
-
-<section class="panel" id="history">
+</div>
+<div id="historyPage" style="display:none;">
+ <section class="panel" id="history">
  <div class="panel-top">
   <div class="panel-title">REPAIR <span>HISTORY</span></div>
   <div class="tag">YOUR RECORDS</div>
@@ -447,8 +467,61 @@ footer{
  <div id="historyList"></div>
  <button class="secondary" id="clearHistory">CLEAR HISTORY</button>
 </section>
-
+</div>
 <footer>FIXORA · REPAIR SMARTER. WASTE LESS.</footer>
+ <!-- FIXORA PROFILE PAGE -->
+<div id="profilePage" style="display:none;">
+
+  <section class="panel">
+
+    <div class="panel-top">
+      <div class="panel-title">MY <span>PROFILE</span></div>
+      <div class="tag">ACCOUNT</div>
+    </div>
+
+    <div style="text-align:center;padding:25px 10px;">
+
+      <div style="
+        width:85px;
+        height:85px;
+        border-radius:50%;
+        background:#d6b779;
+        color:#090909;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:38px;
+        margin:auto;
+      ">👤</div>
+
+      <h2 style="color:#d6b779;margin-top:18px;">
+        My Account
+      </h2>
+
+      <p id="profileEmail">Loading email...</p>
+
+      <p style="color:#aaa;font-size:13px;">
+        FIXORA MEMBER
+      </p>
+
+    </div>
+
+    <div class="panel-top">
+      <div class="panel-title">ACCOUNT <span>DETAILS</span></div>
+    </div>
+
+    <p>Email: <span id="profileEmailDetail"></span></p>
+
+    <button class="secondary" onclick="showPage('homePage')">
+      BACK TO HOME
+    </button>
+
+    <button class="secondary" id="profileLogout">
+      LOGOUT
+    </button>
+
+  </section>
+</div>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -819,7 +892,9 @@ const userInfo = document.getElementById("userInfo");
 const userEmail = document.getElementById("userEmail");
 
 function updateAuthUI(user) {
-document.getElementById("appContent").style.display =
+document.getElementById("mainNav").style.display =
+  user ? "flex" : "none";
+ document.getElementById("appContent").style.display =
   user ? "block" : "none";  
  if (user) {
     authEmail.style.display = "none";
@@ -908,6 +983,35 @@ supabaseClient.auth.getSession().then(({ data }) => {
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   updateAuthUI(session?.user || null);
 });
+ // FIXORA PAGE NAVIGATION
+
+function showPage(pageId) {
+  document.getElementById("homePage").style.display = "none";
+  document.getElementById("historyPage").style.display = "none";
+  document.getElementById("profilePage").style.display = "none";
+
+  document.getElementById(pageId).style.display = "block";
+
+  if (pageId === "historyPage") {
+    renderHistory();
+  }
+
+  if (pageId === "profilePage") {
+    supabaseClient.auth.getUser().then(({ data }) => {
+      const email = data.user?.email || "Not available";
+      document.getElementById("profileEmail").textContent = email;
+      document.getElementById("profileEmailDetail").textContent = email;
+    });
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// PROFILE LOGOUT
+document.getElementById("profileLogout")
+  .addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+  });
 </script>
 
 </body>
