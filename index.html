@@ -449,6 +449,76 @@ body {
   font-size: 9px;
   letter-spacing: 0.7px;
 }
+/* FIXORA DASHBOARD STATS */
+
+.dashboard-stats {
+  margin: 25px 0;
+  padding: 22px;
+  border: 1px solid rgba(214,183,121,0.25);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#151515,#0b0b0b);
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.dashboard-heading h2 {
+  color: white;
+  font-size: 23px;
+  margin: 10px 0 0;
+}
+
+.dashboard-heading h2 span {
+  color: #d6b779;
+}
+
+.live-status {
+  color: #d6b779;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border: 1px solid #806b43;
+  border-radius: 20px;
+  padding: 7px 10px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 18px 12px;
+  border-radius: 13px;
+  background: #1c1c1c;
+  border: 1px solid rgba(214,183,121,0.18);
+}
+
+.stat-icon {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.stat-card strong {
+  display: block;
+  color: #e4c58b;
+  font-size: 30px;
+  margin-bottom: 7px;
+}
+
+.stat-card span {
+  color: #999;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+/* HIDE GLOBAL ACCOUNT INFO */
+#userInfo {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -557,7 +627,35 @@ body {
   </div>
 
 </section>
+<!-- FIXORA LIVE DASHBOARD -->
 
+<section class="dashboard-stats">
+
+  <div class="dashboard-heading">
+    <div>
+      <div class="kicker">YOUR WORKSPACE</div>
+      <h2>Repair <span>Overview</span></h2>
+    </div>
+    <div class="live-status">● LIVE</div>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon">⚙️</div>
+      <strong id="totalRepairs">0</strong>
+      <span>TOTAL REPAIRS</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🤖</div>
+      <strong id="aiRepairs">0</strong>
+      <span>AI DIAGNOSES</span>
+    </div>
+
+  </div>
+
+</section>
 <section class="panel" id="diagnosis">
  <div class="panel-top">
   <div class="panel-title">AI <span>DIAGNOSTICS</span></div>
@@ -1151,16 +1249,62 @@ supabaseClient.auth.getSession().then(({ data }) => {
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   updateAuthUI(session?.user || null);
 });
- // FIXORA PAGE NAVIGATION
+ 
+// FIXORA LIVE DASHBOARD DATA
 
-function showPage(pageId, clickedButton) {
+async function loadDashboardStats() {
+
+  const totalElement = document.getElementById("totalRepairs");
+  const monthElement = document.getElementById("aiRepairs");
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const userId = userData.user.id;
+
+  // TOTAL REPAIRS
+  const { count: total, error: totalError } =
+    await supabaseClient
+      .from("repair_history")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId);
+
+  if (!totalError) {
+    totalElement.textContent = total ?? 0;
+  }
+
+  // THIS MONTH REPAIRS
+  const now = new Date();
+  const monthStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1
+  );
+
+  const { count: monthly, error: monthError } =
+    await supabaseClient
+      .from("repair_history")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", monthStart.toISOString());
+
+  if (!monthError) {
+    monthElement.textContent = monthly ?? 0;
+  }
+}
+// FIXORA PAGE NAVIGATION
+ function showPage(pageId, clickedButton) {
 
   document.getElementById("homePage").style.display = "none";
   document.getElementById("historyPage").style.display = "none";
   document.getElementById("profilePage").style.display = "none";
 
   document.getElementById(pageId).style.display = "block";
-
+if (pageId === "homePage") {
+  loadDashboardStats();
+}
   // ACTIVE NAVIGATION
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.classList.remove("active");
