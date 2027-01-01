@@ -321,42 +321,49 @@ const difficultyMatch = (data.diagnosis || "").match(
 );
 
 
-if (difficultyMatch) {
-  const difficultyCard = document.createElement("div");
 
+if (difficultyMatch) {
   const level = difficultyMatch[1].toLowerCase();
 
-  const colors = {
-    easy: "#173B27",
-    medium: "#493619",
-    hard: "#482323"
+  const badge = document.createElement("span");
+
+  const colorMap = {
+    easy: {
+      background: "#00A65A",
+      text: "#FFFFFF",
+      label: "EASY"
+    },
+    medium: {
+      background: "#E5A000",
+      text: "#FFFFFF",
+      label: "MEDIUM"
+    },
+    hard: {
+      background: "#D93025",
+      text: "#FFFFFF",
+      label: "HARD"
+    }
   };
 
-  const borders = {
-    easy: "#35C879",
-    medium: "#E5A832",
-    hard: "#E05252"
-  };
+  const color = colorMap[level] || colorMap.medium;
 
-  difficultyCard.textContent =
-    "🛠️ Repair Difficulty: " + difficultyMatch[1];
+  badge.textContent = "🛠️ REPAIR DIFFICULTY: " + color.label;
 
-  difficultyCard.style.cssText = `
-    display: block !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    background-color: ${colors[level]} !important;
-    border: 3px solid ${borders[level]} !important;
-    color: white !important;
-    padding: 20px !important;
-    border-radius: 14px !important;
-    margin-top: 15px !important;
-    font-size: 20px !important;
-    font-weight: bold !important;
+  badge.style.cssText = `
+    display: inline-block;
+    background-color: ${color.background};
+    color: ${color.text};
+    padding: 14px 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 800;
   `;
 
-  resultBox.appendChild(difficultyCard);
+  resultBox.appendChild(document.createElement("br"));
+  resultBox.appendChild(badge);
 }
+
 
     // Save diagnosis to FIXORA Repair History
     const history = JSON.parse(
