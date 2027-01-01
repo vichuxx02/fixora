@@ -272,10 +272,12 @@ async function diagnose() {
   try {
     const language =document.getElementById("language").value;
     const payload = {
-      product: product,
-      issue: issue,
-      language:  language 
-    };
+  product: product,
+  issue: issue,
+  language: language
+}; 
+       
+  
 
     if (selectedPhoto) {
       payload.imageBase64 = await fileToBase64(selectedPhoto);
