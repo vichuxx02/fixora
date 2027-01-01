@@ -1162,6 +1162,9 @@ document.getElementById("mainNav").style.display =
   user ? "flex" : "none";
  document.getElementById("appContent").style.display =
   user ? "block" : "none";  
+if (user) {
+  loadDashboardStats();
+}
  if (user) {
     authEmail.style.display = "none";
     authPassword.style.display = "none";
