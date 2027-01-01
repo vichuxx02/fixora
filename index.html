@@ -329,6 +329,84 @@ async function diagnose() {
 }
 
 diagnoseBtn.addEventListener("click", diagnose);
+  
+// FIXORA Repair History UI
+const historyBtn = document.createElement("button");
+historyBtn.textContent = "📋 My Repair History";
+historyBtn.style.cssText = `
+  display:block;
+  width:100%;
+  margin:20px 0;
+  padding:16px;
+  border:1px solid #40516d;
+  border-radius:12px;
+  background:#172238;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+`;
+
+document.body.appendChild(historyBtn);
+
+const historyPanel = document.createElement("div");
+historyPanel.style.cssText = `
+  display:none;
+  margin:15px 0;
+  padding:18px;
+  border:1px solid #40516d;
+  border-radius:14px;
+  background:#111a2b;
+  color:white;
+  white-space:pre-wrap;
+`;
+
+document.body.appendChild(historyPanel);
+
+historyBtn.addEventListener("click", () => {
+  const history = JSON.parse(
+    localStorage.getItem("fixoraHistory") || "[]"
+  );
+
+  historyPanel.style.display =
+    historyPanel.style.display === "none" ? "block" : "none";
+
+  if (historyPanel.style.display === "none") return;
+
+  historyPanel.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = "📋 My Repair History";
+  historyPanel.appendChild(heading);
+
+  if (!history.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No repair history yet. Try an AI diagnosis first.";
+    historyPanel.appendChild(empty);
+    return;
+  }
+
+  history.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:14px;margin:12px 0;border:1px solid #40516d;border-radius:10px;";
+
+    const product = document.createElement("h3");
+    product.textContent = item.product;
+
+    const date = document.createElement("small");
+    date.textContent = item.date;
+
+    const problem = document.createElement("p");
+    problem.textContent = "Problem: " + item.issue;
+
+    const diagnosis = document.createElement("p");
+    diagnosis.textContent = item.diagnosis;
+
+    card.append(product, date, problem, diagnosis);
+    historyPanel.appendChild(card);
+  });
+});
+
 </script>
 
 </body>
