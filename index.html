@@ -349,16 +349,29 @@ const colors = {
 const selectedColor = colors[level];
 console.log("Difficulty:", level);
 console.log("Selected Color:", selectedColor);
-difficultyCard.style.cssText = `
-  margin-top: 15px;
-  padding: 20px;
-  border-radius: 14px;
-  background: ${selectedColor.bg};
-  border: 1px solid ${selectedColor.border};
-  color: ${selectedColor.text};
-  font-size: 20px;
-  font-weight: bold;
-`;
+difficultyCard.style.setProperty(
+  "background-color",
+  selectedColor.bg,
+  "important"
+);
+
+difficultyCard.style.setProperty(
+  "border",
+  "2px solid " + selectedColor.border,
+  "important"
+);
+
+difficultyCard.style.setProperty(
+  "color",
+  selectedColor.text,
+  "important"
+);
+
+difficultyCard.style.setProperty("padding", "20px");
+difficultyCard.style.setProperty("border-radius", "14px");
+difficultyCard.style.setProperty("margin-top", "15px");
+difficultyCard.style.setProperty("font-size", "20px");
+difficultyCard.style.setProperty("font-weight", "bold");
 
   resultBox.appendChild(difficultyCard);
 }
