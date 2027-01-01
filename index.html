@@ -142,7 +142,10 @@ footer {
   <label for="issue">WHAT IS THE PROBLEM?</label>
   <textarea id="issue"
     placeholder="Describe the problem clearly..."></textarea>
-
+<button type="button" id="voiceBtn">
+  🎤 Speak Your Problem
+</button>
+<p id="voiceStatus"></p>
   <label>UPLOAD PRODUCT PHOTO (OPTIONAL)</label>
 
   <label class="upload" for="photo">
@@ -419,6 +422,73 @@ historyBtn.addEventListener("click", () => {
     historyPanel.appendChild(card);
   });
 });
+
+// FIXORA Voice Input
+const voiceBtn = document.getElementById("voiceBtn");
+const voiceStatus = document.getElementById("voiceStatus");
+const issueInput = document.getElementById("issue");
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  voiceBtn.addEventListener("click", () => {
+    const language = document.getElementById("language").value;
+
+    const languageCodes = {
+      Tamil: "ta-IN",
+      English: "en-IN",
+      Hindi: "hi-IN",
+      Telugu: "te-IN",
+      Malayalam: "ml-IN",
+      Kannada: "kn-IN",
+      Bengali: "bn-IN",
+      Marathi: "mr-IN",
+      Gujarati: "gu-IN"
+    };
+
+    recognition.lang = languageCodes[language] || "en-IN";
+
+    voiceBtn.disabled = true;
+    voiceStatus.textContent = "🎤 Listening... Speak now";
+
+    try {
+      recognition.start();
+    } catch (error) {
+      voiceStatus.textContent = "Please try again.";
+      voiceBtn.disabled = false;
+    }
+  });
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+
+    issueInput.value +=
+      (issueInput.value ? " " : "") + transcript;
+
+    voiceStatus.textContent =
+      "✅ Voice captured successfully!";
+  };
+
+  recognition.onerror = () => {
+    voiceStatus.textContent =
+      "Voice error. Please check microphone permission.";
+  };
+
+  recognition.onend = () => {
+    voiceBtn.disabled = false;
+  };
+
+} else {
+  voiceBtn.disabled = true;
+  voiceStatus.textContent =
+    "Voice input is not supported in this browser.";
+}
 
 </script>
 
