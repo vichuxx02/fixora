@@ -273,7 +273,8 @@ async function diagnose() {
     const language =document.getElementById("language").value;
     const payload = {
       product: product,
-      issue: issue
+      issue: issue,
+      language:  language 
     };
 
     if (selectedPhoto) {
