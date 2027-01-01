@@ -346,9 +346,11 @@ const colors = {
   }
 };
 
-const selectedColor = colors[level];
-console.log("Difficulty:", level);
-console.log("Selected Color:", selectedColor);
+const selectedColor = {
+  bg: "green",
+  border: "lime",
+  text: "white"
+};
 difficultyCard.style.setProperty(
   "background-color",
   selectedColor.bg,
