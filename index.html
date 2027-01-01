@@ -326,16 +326,38 @@ if (difficultyMatch) {
   difficultyCard.textContent =
     "🛠️ Repair Difficulty: " + difficultyMatch[1];
 
-  difficultyCard.style.cssText = `
-    margin-top: 15px;
-    padding: 18px;
-    border-radius: 12px;
-    background: #172238;
-    border: 1px solid #40516d;
-    color: white;
-    font-size: 18px;
-    font-weight: bold;
-  `;
+  const level = difficultyMatch[1].toLowerCase();
+
+const colors = {
+  easy: {
+    bg: "#173B27",
+    border: "#35C879",
+    text: "#65D98B"
+  },
+  medium: {
+    bg: "#493619",
+    border: "#E5A832",
+    text: "#FFD166"
+  },
+  hard: {
+    bg: "#482323",
+    border: "#E05252",
+    text: "#FF8585"
+  }
+};
+
+const selectedColor = colors[level];
+
+difficultyCard.style.cssText = `
+  margin-top: 15px;
+  padding: 20px;
+  border-radius: 14px;
+  background: ${selectedColor.bg};
+  border: 1px solid ${selectedColor.border};
+  color: ${selectedColor.text};
+  font-size: 20px;
+  font-weight: bold;
+`;
 
   resultBox.appendChild(difficultyCard);
 }
