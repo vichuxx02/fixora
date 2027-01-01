@@ -320,66 +320,44 @@ const difficultyMatch = (data.diagnosis || "").match(
   /(?:REPAIR DIFFICULTY|Repair Difficulty)\s*:\s*(Easy|Medium|Hard)/i
 );
 
+
 if (difficultyMatch) {
   const difficultyCard = document.createElement("div");
+
+  const level = difficultyMatch[1].toLowerCase();
+
+  const colors = {
+    easy: "#173B27",
+    medium: "#493619",
+    hard: "#482323"
+  };
+
+  const borders = {
+    easy: "#35C879",
+    medium: "#E5A832",
+    hard: "#E05252"
+  };
 
   difficultyCard.textContent =
     "🛠️ Repair Difficulty: " + difficultyMatch[1];
 
-  const level = difficultyMatch[1].toLowerCase();
+  difficultyCard.style.cssText = `
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background-color: ${colors[level]} !important;
+    border: 3px solid ${borders[level]} !important;
+    color: white !important;
+    padding: 20px !important;
+    border-radius: 14px !important;
+    margin-top: 15px !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+  `;
 
-const colors = {
-  easy: {
-    bg: "#173B27",
-    border: "#35C879",
-    text: "#65D98B"
-  },
-  medium: {
-    bg: "#493619",
-    border: "#E5A832",
-    text: "#FFD166"
-  },
-  hard: {
-    bg: "#482323",
-    border: "#E05252",
-    text: "#FF8585"
-  }
-};
-
-const selectedColor = {
-  bg: "green",
-  border: "lime",
-  text: "white"
-};
-difficultyCard.style.setProperty(
-  "background-color",
-  selectedColor.bg,
-  "important"
-);
-
-difficultyCard.style.setProperty(
-  "border",
-  "2px solid " + selectedColor.border,
-  "important"
-);
-
-difficultyCard.style.setProperty(
-  "color",
-  selectedColor.text,
-  "important"
-);
-
-difficultyCard.style.setProperty("padding", "20px");
-difficultyCard.style.setProperty("border-radius", "14px");
-difficultyCard.style.setProperty("margin-top", "15px");
-difficultyCard.style.setProperty("font-size", "20px");
-difficultyCard.style.setProperty("font-weight", "bold");
-difficultyCard.setAttribute(
-  "style",
-  "background: green !important; color: white !important; border: 3px solid lime !important; padding: 20px !important;"
-);
   resultBox.appendChild(difficultyCard);
 }
+
     // Save diagnosis to FIXORA Repair History
     const history = JSON.parse(
       localStorage.getItem("fixoraHistory") || "[]"
